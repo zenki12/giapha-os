@@ -184,19 +184,15 @@ function resolveBloodTerms(
     let termForB = "";
     const isPaternalSide = branchA.gender === "male";
 
-    if (isPaternalSide) {
-      // Bên Nội (Anh em của bố)
-      if (genderB === "female") {
-        termForB = seniority === "junior" ? "Bác" : "Cô";
-      } else {
-        termForB = seniority === "junior" ? "Bác" : "Chú";
-      }
+    if (seniority === "junior") {
+      // B lớn tuổi hơn nhánh của A (anh/chị của bố/mẹ)
+      termForB = "Bác";
     } else {
-      // Bên Ngoại (Anh em của mẹ)
-      if (genderB === "female") {
-        termForB = "Dì";
+      // B nhỏ tuổi hơn nhánh của A (em của bố/mẹ)
+      if (isPaternalSide) {
+        termForB = genderB === "female" ? "Cô" : "Chú";
       } else {
-        termForB = "Cậu";
+        termForB = genderB === "female" ? "Dì" : "Cậu";
       }
     }
 
@@ -253,17 +249,14 @@ function resolveBloodTerms(
         let termForB = "Họ hàng";
         if (genDiff === 1) {
           const isPaternalSide = branchA.gender === "male";
-          if (isPaternalSide) {
-            termForB =
-              genderB === "female"
-                ? seniority === "junior"
-                  ? "Bác họ"
-                  : "Cô họ"
-                : seniority === "junior"
-                  ? "Bác họ"
-                  : "Chú họ";
+          if (seniority === "junior") {
+            termForB = "Bác họ";
           } else {
-            termForB = genderB === "female" ? "Dì họ" : "Cậu họ";
+            if (isPaternalSide) {
+              termForB = genderB === "female" ? "Cô họ" : "Chú họ";
+            } else {
+              termForB = genderB === "female" ? "Dì họ" : "Cậu họ";
+            }
           }
         } else {
           termForB = genderB === "female" ? "Bà họ" : "Ông họ";
@@ -480,22 +473,20 @@ export function computeKinship(
         bCallsA = "Anh rể (họ)";
       } else if (res.bCallsA === "Anh họ") {
         bCallsA = "Chị dâu (họ)";
-      } else if (res.bCallsA === "Chú") {
-        bCallsA = "Cô";
-      } else if (res.bCallsA === "Chú họ") {
-        bCallsA = "Thím họ";
-      } else if (res.bCallsA === "Bác họ") {
-        bCallsA = "Bác họ";
-      } else if (res.bCallsA === "Cô") {
-        bCallsA = "Chú";
-      } else if (res.bCallsA === "Cậu") {
-        bCallsA = "Dì";
-      } else if (res.bCallsA === "Dì") {
-        bCallsA = "Cậu";
-      } else if (res.bCallsA === "Bà Cô") {
+      } else if (res.bCallsA === "Chú" || res.bCallsA === "Chú họ") {
+        bCallsA = res.bCallsA.includes("họ") ? "Thím họ" : "Thím";
+      } else if (res.bCallsA === "Cậu" || res.bCallsA === "Cậu họ") {
+        bCallsA = res.bCallsA.includes("họ") ? "Mợ họ" : "Mợ";
+      } else if (res.bCallsA === "Cô" || res.bCallsA === "Dì" || res.bCallsA === "Cô họ" || res.bCallsA === "Dì họ") {
+        bCallsA = res.bCallsA.includes("họ") ? "Dượng họ" : "Dượng";
+      } else if (res.bCallsA === "Bác" || res.bCallsA === "Bác họ") {
+        bCallsA = res.bCallsA;
+      } else if (res.bCallsA === "Bà Cô" || res.bCallsA === "Bà Dì") {
         bCallsA = "Ông Dượng";
       } else if (res.bCallsA === "Ông Chú") {
         bCallsA = "Bà Thím";
+      } else if (res.bCallsA === "Ông Cậu") {
+        bCallsA = "Bà Mợ";
       } else if (res.bCallsA === "Ông Bác") {
         bCallsA = "Bà Bác";
       } else {
@@ -542,20 +533,20 @@ export function computeKinship(
         aCallsB = "Chị dâu (họ)";
       } else if (res.aCallsB.includes("Em")) {
         aCallsB = personB.gender === "male" ? "Em rể (họ)" : "Em dâu (họ)";
-      } else if (res.aCallsB === "Chú") {
-        aCallsB = "Cô";
-      } else if (res.aCallsB === "Chú họ") {
-        aCallsB = "Thím họ";
-      } else if (res.aCallsB === "Cô") {
-        aCallsB = "Chú";
-      } else if (res.aCallsB === "Cậu") {
-        aCallsB = "Dì";
-      } else if (res.aCallsB === "Dì") {
-        aCallsB = "Cậu";
-      } else if (res.aCallsB === "Bà Cô") {
+      } else if (res.aCallsB === "Chú" || res.aCallsB === "Chú họ") {
+        aCallsB = res.aCallsB.includes("họ") ? "Thím họ" : "Thím";
+      } else if (res.aCallsB === "Cậu" || res.aCallsB === "Cậu họ") {
+        aCallsB = res.aCallsB.includes("họ") ? "Mợ họ" : "Mợ";
+      } else if (res.aCallsB === "Cô" || res.aCallsB === "Dì" || res.aCallsB === "Cô họ" || res.aCallsB === "Dì họ") {
+        aCallsB = res.aCallsB.includes("họ") ? "Dượng họ" : "Dượng";
+      } else if (res.aCallsB === "Bác" || res.aCallsB === "Bác họ") {
+        aCallsB = res.aCallsB;
+      } else if (res.aCallsB === "Bà Cô" || res.aCallsB === "Bà Dì") {
         aCallsB = "Ông Dượng";
       } else if (res.aCallsB === "Ông Chú") {
         aCallsB = "Bà Thím";
+      } else if (res.aCallsB === "Ông Cậu") {
+        aCallsB = "Bà Mợ";
       } else if (res.aCallsB === "Ông Bác") {
         aCallsB = "Bà Bác";
       } else {
